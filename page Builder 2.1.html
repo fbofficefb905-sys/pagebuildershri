@@ -1,0 +1,639 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>White Page Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: form on the left, live phone preview pinned on the right; stacks on mobile */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --ink:#16202b; --muted:#5d6b7a; --line:#d8dee5; --field:#f7f9fb;
+  --accent:#0b6e8a; --accent-ink:#ffffff; --accent-soft:#dcf0f5;
+  --ok:#1f7a4d; --ok-soft:#e1f4ea; --warn:#9a5b00; --warn-soft:#fdf0d9; --bad:#b4232c; --bad-soft:#fbe4e5;
+  --code-bg:#0f1720; --code-fg:#cfe3ea;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f151b; --panel:#17212a; --ink:#e6edf3; --muted:#9aa9b7; --line:#2a3743; --field:#1d2934;
+    --accent:#3fb4d3; --accent-ink:#06222b; --accent-soft:#163745;
+    --ok:#5fd29a; --ok-soft:#14352a; --warn:#f0b65a; --warn-soft:#3a2c14; --bad:#ff7d84; --bad-soft:#3d1a1d;
+    --code-bg:#0a0f14; --code-fg:#cfe3ea; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f151b; --panel:#17212a; --ink:#e6edf3; --muted:#9aa9b7; --line:#2a3743; --field:#1d2934;
+  --accent:#3fb4d3; --accent-ink:#06222b; --accent-soft:#163745;
+  --ok:#5fd29a; --ok-soft:#14352a; --warn:#f0b65a; --warn-soft:#3a2c14; --bad:#ff7d84; --bad-soft:#3d1a1d;
+  --code-bg:#0a0f14; --code-fg:#cfe3ea; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding:0 16px;}
+.shell{max-width:1240px;margin:0 auto;padding-block:24px 48px;}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px;}
+header.top h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4vw,36px);line-height:1.1;margin:0;letter-spacing:-.01em;text-wrap:balance;}
+header.top p{margin:6px 0 0;color:var(--muted);max-width:62ch;}
+.actions{display:flex;flex-wrap:wrap;gap:8px;}
+.btn{font:600 14px/1 var(--body);border-radius:10px;padding:11px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;}
+.btn:hover{border-color:var(--accent);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:start;}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr);}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;}
+section.group{padding:18px 20px;border-bottom:1px solid var(--line);}
+section.group:last-child{border-bottom:none;}
+section.group h2{font-family:var(--display);font-weight:600;font-size:17px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+section.group h2 small{font:500 12px var(--body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;}
+@media (max-width:560px){.fields{grid-template-columns:minmax(0,1fr);}}
+.full{grid-column:1/-1;}
+label.f,div.f{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.f > span{font-size:13px;font-weight:600;}
+.f > em{font-style:normal;font-size:12px;color:var(--muted);}
+input[type=text],input[type=url],input[type=number],textarea{
+  width:100%;font:15px/1.45 var(--body);color:var(--ink);background:var(--field);
+  border:1px solid var(--line);border-radius:9px;padding:10px 12px;min-width:0;
+}
+textarea{resize:vertical;min-height:90px;}
+select{width:100%;font:15px var(--body);color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:10px 12px;}
+.mono{font-family:var(--mono) !important;font-size:14px !important;}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer;}
+.check input{width:18px;height:18px;accent-color:var(--accent);}
+input[type=color]{width:44px;height:40px;border:1px solid var(--line);border-radius:9px;background:var(--field);padding:3px;cursor:pointer;}
+.logo-slot{display:flex;gap:14px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:12px;background:var(--field);}
+.thumb{width:64px;height:64px;border-radius:50%;flex-shrink:0;background:var(--line) center/cover no-repeat;border:1px solid var(--line);}
+.logo-slot .f{flex:1;}
+.upl{font-size:13px;color:var(--accent);font-weight:600;cursor:pointer;align-self:flex-start;}
+.upl input{display:none;}
+.fixed{display:grid;gap:8px;}
+.fixed div{font-size:13px;padding:8px 10px;border-radius:8px;background:var(--field);border:1px solid var(--line);display:flex;gap:10px;align-items:baseline;}
+.fixed b{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);flex-shrink:0;min-width:84px;}
+.fixed span{min-width:0;overflow-wrap:anywhere;}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.chip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--ok-soft);color:var(--ok);}
+.chip.warn{background:var(--warn-soft);color:var(--warn);}
+.chip.bad{background:var(--bad-soft);color:var(--bad);}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:14px;}
+@media (max-width:920px){.side{position:static;}}
+.prev-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);gap:8px;flex-wrap:wrap;}
+.prev-head b{font-family:var(--display);font-weight:600;font-size:16px;}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+.seg button{font:600 12px var(--body);padding:7px 11px;background:transparent;border:none;color:var(--muted);cursor:pointer;}
+.seg button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);}
+.stage{padding:16px;display:flex;justify-content:center;background:var(--field);border-radius:0 0 14px 14px;}
+.device{width:100%;max-width:360px;aspect-ratio:9/17;border:8px solid var(--ink);border-radius:30px;overflow:hidden;background:#fff;}
+.device.wide{max-width:100%;aspect-ratio:16/11;border-width:6px;border-radius:12px;}
+.device iframe{width:100%;height:100%;border:0;display:block;}
+.log-head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;gap:8px;}
+.linkbtn{background:none;border:none;color:var(--accent);font:600 12px var(--body);cursor:pointer;}
+.log{padding:12px 14px;font:12.5px/1.55 var(--mono);color:var(--muted);max-height:150px;overflow:auto;}
+.log div{border-bottom:1px dashed var(--line);padding:3px 0;overflow-wrap:anywhere;}
+.log .good{color:var(--ok);} .log .skip{color:var(--warn);}
+.codebox{margin-top:24px;}
+.codebox summary{cursor:pointer;padding:16px 20px;font-family:var(--display);font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:10px;}
+.codebox summary::-webkit-details-marker{display:none;}
+.codebox summary span{font:500 13px var(--body);color:var(--muted);}
+.codebox textarea{display:block;width:100%;min-height:340px;border:none;border-top:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--code-bg);color:var(--code-fg);font:12.5px/1.55 var(--mono);padding:16px 18px;white-space:pre;overflow:auto;}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;}}
+</style>
+
+<div class="shell">
+  <header class="top">
+    <div>
+      <h1>White Page Builder</h1>
+      <p>White-background Telegram channel page. Add the logo, name and paragraphs, then get a single <code>index.html</code> with Meta Pixel, your chosen event and a 1.5 second wait built in.</p>
+    </div>
+    <div class="actions">
+      <button class="btn" id="resetBtn" type="button">Clear form</button>
+      <button class="btn" id="copyBtn" type="button">Copy code</button>
+      <button class="btn primary" id="dlBtn" type="button">Download index.html</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <form class="panel" id="form" autocomplete="off">
+      <section class="group">
+        <h2>Logo <small>Round photo</small></h2>
+        <div class="logo-slot">
+          <div class="thumb" id="th_logo"></div>
+          <div class="f">
+            <span>Logo file name</span>
+            <input type="text" id="f_logo" class="mono">
+            <label class="upl">Choose image<input type="file" accept="image/*" id="logoFile"></label>
+          </div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:10px 0 0">When you choose an image, its file name is added to the code automatically. Upload the same file to GitHub with the same name.</p>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="embed"> Embed the logo inside the HTML (no separate upload needed)</label>
+      </section>
+
+      <section class="group">
+        <h2>Channel <small>Top section</small></h2>
+        <div class="fields">
+          <label class="f full"><span>Channel name</span>
+            <textarea id="title" rows="2" style="min-height:64px"></textarea>
+            <em>Press Enter to split the name into two lines.</em></label>
+          <label class="f"><span>Small mark after name (optional)</span>
+            <input type="text" id="mark"><em>For example ™ or ✔. Can be left empty.</em></label>
+          <label class="f"><span>Subscribers</span>
+            <input type="text" id="subs"><em>Example: 10 000+ subscribers</em></label>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>Paragraphs <small>Below subscribers</small></h2>
+        <div class="fields">
+          <label class="f full"><span>Paragraph 1 (tagline)</span>
+            <textarea id="tagline" rows="2" style="min-height:64px"></textarea></label>
+          <label class="f full"><span>Paragraph 2 (points)</span>
+            <textarea id="info" rows="4"></textarea>
+            <em>Each line shows as a separate line. Use **text** for bold.</em></label>
+          <label class="f full"><span>Paragraph 3 heading</span>
+            <input type="text" id="aboutHead"><em>Shows in bold below the coloured divider. Can be left empty.</em></label>
+          <label class="f full"><span>Paragraph 3</span>
+            <textarea id="aboutText" rows="4"></textarea>
+            <em>The page grows automatically for longer text.</em></label>
+        </div>
+      </section>
+
+      <section class="group">
+        <h2>Tracking <small>Link and Pixel</small></h2>
+        <div class="fields">
+          <label class="f full"><span>Telegram link</span>
+            <input type="url" id="tg" class="mono" placeholder="https://t.me/+xxxxxxxx"></label>
+          <label class="f"><span>Meta Pixel ID</span>
+            <input type="text" id="pixel" class="mono" inputmode="numeric" placeholder="123456789012345"></label>
+          <label class="f"><span>Pixel event (fires after visitor says Yes)</span>
+            <select id="evt"><option>Subscribe</option><option>Lead</option><option>Contact</option><option>CompleteRegistration</option><option>SubmitApplication</option><option>StartTrial</option></select></label>
+          <label class="f"><span>Browser tab title (optional)</span>
+            <input type="text" id="pageTitle"></label>
+          <label class="f"><span>Button color</span>
+            <span class="row"><input type="color" id="btnColor"><input type="text" id="btnColorTxt" class="mono" style="max-width:120px"></span></label>
+        </div>
+        <div class="status" id="status"></div>
+      </section>
+
+      <section class="group">
+        <h2>Fixed on every page <small>Cannot be changed</small></h2>
+        <div class="fixed" id="fixedList"></div>
+      </section>
+    </form>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="prev-head">
+          <b>Live preview</b>
+          <div class="seg" role="group" aria-label="Preview size">
+            <button type="button" id="vMobile" aria-pressed="true">Mobile</button>
+            <button type="button" id="vDesk" aria-pressed="false">Desktop</button>
+          </div>
+        </div>
+        <div class="stage"><div class="device" id="device"><iframe id="frame" title="Page preview"></iframe></div></div>
+      </div>
+      <div class="panel">
+        <div class="log-head">Click test log <button class="linkbtn" type="button" id="clearLog">Clear</button></div>
+        <div class="log" id="log"><div>In the preview, wait 1.5 seconds, press Request to Join Channel, then confirm in the popup. This log shows whether the event was counted. The preview does not redirect.</div></div>
+      </div>
+    </aside>
+  </div>
+
+  <details class="panel codebox" id="codeWrap">
+    <summary>Generated code <span id="size"></span></summary>
+    <textarea id="code" readonly spellcheck="false"></textarea>
+  </details>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  // ===== Har page mein fixed text (form se nahi badalta) =====
+  var FIXED = {
+    notice: "कृपया केवल तभी Join करें जब आप वास्तव में इस कम्युनिटी की सामग्री देखना चाहते हों। कोई भी वित्तीय निर्णय लेने से पहले स्वयं उचित जानकारी और सलाह प्राप्त करें।",
+    button: "REQUEST TO JOIN CHANNEL",
+    askTitle: "Confirm करें",
+    ask: "क्या आप सच में हमारा Telegram चैनल जॉइन करना चाहते हैं?",
+    yes: "हाँ, जॉइन करना है",
+    no: "नहीं",
+    agency: "Ads by SRS Agency",
+    agencyUrl: "https://t.me/srsagency",
+    opening: "OPENING TELEGRAM…",
+    wait: "कृपया 1.5 सेकंड प्रतीक्षा करें…",
+    hint: "Telegram चैनल में शामिल होने के लिए क्लिक करें",
+    redirecting: "आपको Telegram पर ले जाया जा रहा है…",
+    footer: "Educational/community information only. Market activities involve risk."
+  };
+
+  var SAMPLE = {
+    f_logo:"", embed:false, title:"", mark:"", subs:"", tagline:"", info:"",
+    aboutHead:"", aboutText:"", tg:"", pixel:"", pageTitle:"", btnColor:"#278bd1", evt:"Subscribe"
+  };
+  var KEYS = Object.keys(SAMPLE);
+  var STORE = "wpb_draft_v2";
+  var logoData = null;
+  var $ = function(id){ return document.getElementById(id); };
+
+  // ---------- state ----------
+  function readForm(){
+    var c = {};
+    KEYS.forEach(function(k){ var el = $(k); if(!el) return; c[k] = el.type === "checkbox" ? el.checked : el.value; });
+    return c;
+  }
+  function fillForm(c){
+    KEYS.forEach(function(k){ var el = $(k); if(!el) return; if(el.type === "checkbox") el.checked = !!c[k]; else el.value = c[k] == null ? "" : c[k]; });
+    $("btnColorTxt").value = c.btnColor;
+  }
+  function save(c){ try{ localStorage.setItem(STORE, JSON.stringify(c)); }catch(e){} }
+  function load(){
+    try{ var s = JSON.parse(localStorage.getItem(STORE) || "null"); if(s) return Object.assign({}, SAMPLE, s); }catch(e){}
+    return Object.assign({}, SAMPLE);
+  }
+
+  // ---------- helpers ----------
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function rich(s){ return esc(s).replace(/\*\*([\s\S]+?)\*\*/g,"<strong>$1</strong>"); }
+  function lines(s){ return String(s).split(/\r?\n/).map(function(x){ return x.trim(); }).filter(Boolean); }
+  function hex(v, f){ return /^#[0-9a-fA-F]{6}$/.test(v) ? v : f; }
+  function rgba(h, a){ var n = parseInt(h.slice(1),16); return "rgba("+((n>>16)&255)+","+((n>>8)&255)+","+(n&255)+","+a+")"; }
+  function placeholderLogo(name){
+    var p = String(name||"?").trim().split(/\s+/), ini = ((p[0]||"?")[0] + (p[1] ? p[1][0] : "")).toUpperCase();
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#c9d3dc"/><text x="60" y="74" font-family="Arial" font-size="42" font-weight="700" fill="#fff" text-anchor="middle">'+esc(ini)+'</text></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  // ---------- page generator ----------
+  function buildPage(c, preview){
+    var btn = hex(c.btnColor, "#278bd1");
+    var logoName = (c.f_logo || "").trim() || "logo.jpg";
+    var logoSrc = preview ? (logoData || placeholderLogo(c.title))
+                : (c.embed && logoData) ? logoData : logoName.replace(/ /g, "%20");
+    var pixel = String(c.pixel || "").replace(/\D/g, "") || "YOUR_PIXEL_ID";
+    var titleText = lines(c.title).join(" ");
+    var tab = (c.pageTitle || "").trim() || titleText || "Join Telegram Channel";
+    var tg = (c.tg || "").trim() || "https://t.me/YOUR_CHANNEL_LINK";
+
+    var pixelBlock = preview
+      ? '  <script>window.fbq=function(){parent.postMessage({wpb:"fbq",args:[].slice.call(arguments)},"*");};<\/script>'
+      : [
+'  <!-- Meta Pixel -->',
+'  <script>',
+'    !function(f,b,e,v,n,t,s)',
+'    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?',
+'    n.callMethod.apply(n,arguments):n.queue.push(arguments)};',
+'    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version=\'2.0\';',
+'    n.queue=[];t=b.createElement(e);t.async=!0;',
+'    t.src=v;s=b.getElementsByTagName(e)[0];',
+'    s.parentNode.insertBefore(t,s)}(window, document,\'script\',',
+'    \'https://connect.facebook.net/en_US/fbevents.js\');',
+'    fbq(\'init\', \''+pixel+'\');',
+'    fbq(\'track\', \'PageView\');',
+'  <\/script>',
+'  <noscript>',
+'    <img height="1" width="1" style="display:none"',
+'      src="https://www.facebook.com/tr?id='+pixel+'&ev=PageView&noscript=1"/>',
+'  </noscript>'
+        ].join("\n");
+
+    var h = [];
+    h.push('<!DOCTYPE html>');
+    h.push('<html lang="hi">');
+    h.push('<head>');
+    h.push('  <meta charset="UTF-8">');
+    h.push('  <meta name="viewport" content="width=device-width, initial-scale=1.0">');
+    h.push('  <title>'+esc(tab)+'</title>');
+    h.push('  <meta name="description" content="'+esc(titleText)+' - Join the Telegram channel for updates and educational information.">');
+    h.push('  <meta name="theme-color" content="#ffffff">');
+    h.push('');
+    h.push(pixelBlock);
+    h.push('');
+    h.push('  <style>');
+    h.push('    *{box-sizing:border-box}');
+    h.push('    html,body{margin:0;padding:0}');
+    h.push('    body{min-height:100vh;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#111;display:flex;justify-content:center;align-items:flex-start;}');
+    h.push('    .page{width:100%;max-width:520px;min-height:100vh;padding:28px 18px 34px;text-align:center;background:#fff;}');
+    h.push('    .profile-wrap{width:122px;height:122px;margin:0 auto 16px;border-radius:50%;overflow:hidden;background:#eee;box-shadow:0 2px 12px rgba(0,0,0,.08);}');
+    h.push('    .profile-wrap img{width:100%;height:100%;object-fit:cover;display:block;}');
+    h.push('    h1{margin:0;font-size:26px;line-height:1.18;font-weight:800;letter-spacing:-.4px;overflow-wrap:anywhere;}');
+    h.push('    .verified{font-size:14px;vertical-align:top;margin-left:2px;}');
+    h.push('    .subs{margin-top:9px;color:#8b8b8b;font-size:15px;}');
+    h.push('    .tagline{margin:20px 0 14px;font-size:15px;line-height:1.55;overflow-wrap:anywhere;}');
+    h.push('    .info{font-size:15px;line-height:1.65;margin:0 auto;max-width:470px;overflow-wrap:anywhere;}');
+    h.push('    .info p{margin:7px 0}');
+    h.push('    .divider{width:56px;height:3px;border-radius:99px;background:'+btn+';margin:19px auto 16px;}');
+    h.push('    .about{color:#333;font-size:14px;line-height:1.65;margin:0 auto;max-width:455px;overflow-wrap:anywhere;}');
+    h.push('    .about strong{color:#111}');
+    h.push('    .notice{margin:18px auto 0;padding:12px 14px;max-width:460px;border:1px solid #e7e7e7;border-radius:12px;background:#fafafa;font-size:12.5px;color:#555;line-height:1.55;}');
+    h.push('    .action-area{margin-top:22px;}');
+    h.push('    .join-btn{appearance:none;border:0;width:100%;max-width:290px;min-height:46px;padding:12px 18px;border-radius:28px;background:'+btn+';color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px '+rgba(btn,.2)+';transition:transform .15s ease,opacity .15s ease,background .15s ease;font-family:inherit;}');
+    h.push('    .join-btn:hover{transform:translateY(-1px)}');
+    h.push('    .join-btn:active{transform:translateY(0)}');
+    h.push('    .join-btn:disabled{cursor:not-allowed;opacity:.62;box-shadow:none;}');
+    h.push('    .hint{margin-top:9px;color:#888;font-size:11.5px;}');
+    h.push('    .status{min-height:18px;margin-top:8px;color:#666;font-size:12px;}');
+    h.push('    .footer{margin-top:28px;color:#999;font-size:11px;line-height:1.5;}');
+    h.push('    .modal{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,20,30,.55);}');
+    h.push('    .modal[hidden]{display:none}');
+    h.push('    .modal-box{width:100%;max-width:330px;padding:22px 18px 18px;border-radius:18px;background:#fff;box-shadow:0 18px 50px rgba(0,0,0,.25);}');
+    h.push('    .modal-box h2{margin:0 0 8px;font-size:18px}');
+    h.push('    .modal-box p{margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#444}');
+    h.push('    .yes-btn,.no-btn{width:100%;min-height:44px;border-radius:28px;font:700 14px Arial,Helvetica,sans-serif;cursor:pointer;}');
+    h.push('    .yes-btn{border:0;background:'+btn+';color:#fff}');
+    h.push('    .no-btn{margin-top:8px;border:1px solid #ddd;background:#fff;color:#555}');
+    h.push('    .agency-btn{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:3px 10px 3px 4px;line-height:1.2;border-radius:99px;background:linear-gradient(120deg,#10233f,#1d5f9e,#10233f);background-size:220% 100%;color:#fff;font-size:10.5px;font-weight:600;text-decoration:none;box-shadow:0 2px 6px rgba(16,35,63,.2);animation:shine 3.5s ease-in-out infinite;}');
+    h.push('    .agency-btn svg{width:15px;height:15px;padding:3px;border-radius:50%;background:#2aa4e0;fill:#fff}');
+    h.push('    @keyframes shine{50%{background-position:100% 0}}');
+    h.push('    @media(prefers-reduced-motion:reduce){.agency-btn{animation:none}}');
+    h.push('    @media(max-width:380px){');
+    h.push('      .page{padding:24px 14px 30px}');
+    h.push('      .profile-wrap{width:112px;height:112px}');
+    h.push('      h1{font-size:23px}');
+    h.push('      .info,.tagline{font-size:14px}');
+    h.push('    }');
+    h.push('  </style>');
+    h.push('</head>');
+    h.push('');
+    h.push('<body>');
+    h.push('  <main class="page">');
+    h.push('    <div class="profile-wrap">');
+    h.push('      <img src="'+esc(logoSrc)+'" alt="'+esc(titleText)+' profile">');
+    h.push('    </div>');
+    h.push('');
+    h.push('    <h1>');
+    h.push('      '+lines(c.title).map(esc).join('<br>\n      ')+(c.mark.trim() ? '<span class="verified">'+esc(c.mark.trim())+'</span>' : ''));
+    h.push('    </h1>');
+    if(c.subs.trim()){ h.push(''); h.push('    <div class="subs">'+esc(c.subs.trim())+'</div>'); }
+    if(c.tagline.trim()){ h.push(''); h.push('    <div class="tagline">'+lines(c.tagline).map(rich).join('<br>')+'</div>'); }
+    var infoLines = lines(c.info);
+    if(infoLines.length){
+      h.push('');
+      h.push('    <section class="info">');
+      infoLines.forEach(function(l){ h.push('      <p>'+rich(l)+'</p>'); });
+      h.push('    </section>');
+    }
+    if(c.aboutHead.trim() || c.aboutText.trim()){
+      h.push('');
+      h.push('    <div class="divider"></div>');
+      h.push('');
+      h.push('    <section class="about">');
+      if(c.aboutHead.trim()) h.push('      <strong>'+esc(c.aboutHead.trim())+'</strong><br>');
+      if(c.aboutText.trim()) h.push('      '+lines(c.aboutText).map(rich).join('<br>\n      '));
+      h.push('    </section>');
+    }
+    h.push('');
+    h.push('    <div class="notice">');
+    h.push('      '+esc(FIXED.notice));
+    h.push('    </div>');
+    h.push('');
+    h.push('    <div class="action-area">');
+    h.push('      <button id="joinBtn" class="join-btn" type="button" disabled>');
+    h.push('        '+esc(FIXED.button));
+    h.push('      </button>');
+    h.push('      <div id="hint" class="hint">'+esc(FIXED.wait)+'</div>');
+    h.push('      <div id="status" class="status" aria-live="polite"></div>');
+    h.push('    </div>');
+    h.push('');
+    h.push('    <div class="footer">');
+    h.push('      '+esc(FIXED.footer));
+    h.push('    </div>');
+    h.push('');
+    h.push('    <a class="agency-btn" href="'+FIXED.agencyUrl+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5 2.8 10.8c-1 .4-.9 1.4.1 1.7l4.7 1.5 1.8 5.600c.3.8 1 .9 1.600.3l2.600-2.500 4.8 3.500c.8.5 1.5.2 1.7-.8l3-15.200c.3-1.200-.5-1.800-1.600-1.400zM9.8 14.300l8.200-5.2-6.600 6.400-.3 2.9z"/></svg>'+esc(FIXED.agency)+'</a>');
+    h.push('  </main>');
+    h.push('');
+    h.push('  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="askTitle" hidden>');
+    h.push('    <div class="modal-box">');
+    h.push('      <h2 id="askTitle">'+esc(FIXED.askTitle)+'</h2>');
+    h.push('      <p>'+esc(FIXED.ask)+'</p>');
+    h.push('      <button id="yesBtn" class="yes-btn" type="button">'+esc(FIXED.yes)+'</button>');
+    h.push('      <button id="noBtn" class="no-btn" type="button">'+esc(FIXED.no)+'</button>');
+    h.push('    </div>');
+    h.push('  </div>');
+    h.push('');
+    h.push('  <script>');
+    h.push('    const TELEGRAM_URL = '+JSON.stringify(tg).replace(/<\//g,"<\\/")+';');
+    h.push('    const EVENT_NAME = '+JSON.stringify(/^(Subscribe|Lead|Contact|CompleteRegistration|SubmitApplication|StartTrial)$/.test(c.evt) ? c.evt : "Subscribe")+';');
+    h.push('    const MIN_VIEW_TIME = 1500; // 1.5 seconds');
+    h.push('    const PREVIEW = '+(preview ? 'true' : 'false')+';');
+    h.push(RUNTIME);
+    h.push('  <\/script>');
+    h.push('</body>');
+    h.push('</html>');
+    return h.join("\n");
+  }
+
+  var RUNTIME = [
+'    const joinBtn = document.getElementById("joinBtn");',
+'    const hint = document.getElementById("hint");',
+'    const status = document.getElementById("status");',
+'',
+'    let pageReady = false;',
+'    let eventFired = false;',
+'    let counted = false;',
+'    const modal = document.getElementById("modal");',
+'    const yesBtn = document.getElementById("yesBtn");',
+'    const noBtn = document.getElementById("noBtn");',
+'',
+'    // Telegram se Back aane par button dobara chalu (event dobara count nahi hota)',
+'    window.addEventListener("pageshow", function (e) {',
+'      if (!e.persisted || !document.getElementById("joinBtn")) return;',
+'      eventFired = false; joinBtn.disabled = false; status.textContent = "";',
+'      joinBtn.textContent = ' + JSON.stringify(FIXED.button) + ';',
+'    });',
+'',
+'    function log(type, msg){',
+'      try{ console.log("[LP] " + msg); }catch(e){}',
+'      if(PREVIEW){ try{ parent.postMessage({wpb:"log", type:type, msg:msg}, "*"); }catch(e){} }',
+'    }',
+'',
+'    function isBot(){',
+'      const ua = (navigator.userAgent || "").toLowerCase();',
+'      return !!navigator.webdriver || /bot|crawl|spider|headless|lighthouse|facebookexternalhit/.test(ua);',
+'    }',
+'',
+'    // Button 1.5 second baad hi active hota hai, taaki galti se turant hua click count na ho',
+'    window.setTimeout(() => {',
+'      pageReady = true;',
+'      joinBtn.disabled = false;',
+'      hint.textContent = ' + JSON.stringify(FIXED.hint) + ';',
+'      log("info", "Button active (1.5s)");',
+'    }, MIN_VIEW_TIME);',
+'',
+'    joinBtn.addEventListener("click", function (e) {',
+'      if (!pageReady) { log("skip", "Too fast, not counted"); return; }',
+'      if (eventFired) { log("skip", "Already clicked, not counted again"); return; }',
+'      if (!e.isTrusted) { log("skip", "Fake (script) click blocked"); return; }',
+'      if (isBot()) { log("skip", "Bot click blocked"); return; }',
+'',
+'      modal.hidden = false;',
+'      yesBtn.focus();',
+'      log("info", "Confirm popup shown");',
+'    });',
+'',
+'    noBtn.addEventListener("click", function () {',
+'      modal.hidden = true;',
+'      eventFired = true;',
+'      joinBtn.disabled = true;',
+'      log("skip", "Visitor said No, not counted, leaving page");',
+'      document.body.innerHTML = \'<p style="padding:40px 20px;text-align:center;color:#555">आप पेज से बाहर आ गए हैं। अब आप इस टैब को बंद कर सकते हैं।</p>\';',
+'      if (PREVIEW) return;',
+'      window.close();',
+'      if (history.length > 1) history.back();',
+'    });',
+'',
+'    yesBtn.addEventListener("click", function (e) {',
+'      if (eventFired || !e.isTrusted) return;',
+'      modal.hidden = true;',
+'      eventFired = true;',
+'      joinBtn.disabled = true;',
+'      joinBtn.textContent = ' + JSON.stringify(FIXED.opening) + ';',
+'      status.textContent = ' + JSON.stringify(FIXED.redirecting) + ';',
+'',
+'      // Unique event_id: baad mein server-side tracking jode to duplicate count nahi hoga',
+'      const eventId = EVENT_NAME.toLowerCase() + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 10);',
+'      if (!counted && typeof fbq === "function") {',
+'        fbq("track", EVENT_NAME, {}, { eventID: eventId });',
+'        counted = true;',
+'      }',
+'      log("good", EVENT_NAME + " counted (" + eventId + ")");',
+'',
+'      // Pixel event jaane ke liye thoda time, phir Telegram',
+'      window.setTimeout(() => {',
+'        if (PREVIEW) {',
+'          log("info", "Redirect -> " + TELEGRAM_URL);',
+'          eventFired = false; joinBtn.disabled = false;',
+'          joinBtn.textContent = ' + JSON.stringify(FIXED.button) + ';',
+'          status.textContent = "";',
+'          return;',
+'        }',
+'        window.location.href = TELEGRAM_URL;',
+'      }, 350);',
+'    });'
+  ].join("\n");
+
+  // ---------- checks ----------
+  function checks(c){
+    var out = [], tg = (c.tg||"").trim(), px = String(c.pixel||"").trim();
+    if(!tg || /YOUR_CHANNEL_LINK/.test(tg)) out.push(["bad","Add the Telegram link"]);
+    else if(!/^https:\/\/(t\.me|telegram\.me)\/\S+$/i.test(tg)) out.push(["warn","Link should start with https://t.me/"]);
+    else out.push(["ok","Telegram link OK"]);
+    if(!px) out.push(["bad","Add the Pixel ID"]);
+    else if(!/^\d{14,17}$/.test(px)) out.push(["warn","Pixel ID should be numbers only (15-16 digits)"]);
+    else out.push(["ok","Pixel ID OK"]);
+    out.push(["ok","Event: " + c.evt]);
+    if(!lines(c.title).length) out.push(["warn","Channel name is empty"]);
+    if(!(c.f_logo||"").trim() && !(c.embed && logoData)) out.push(["warn","Logo file name is empty"]);
+    return out;
+  }
+
+  // ---------- render ----------
+  var timer = null;
+  function render(){
+    var c = readForm();
+    save(c);
+    $("frame").srcdoc = buildPage(c, true);
+    var code = buildPage(c, false);
+    $("code").value = code;
+    var kb = new Blob([code]).size / 1024;
+    $("size").textContent = kb > 1024 ? (kb/1024).toFixed(2) + " MB" : Math.ceil(kb) + " KB";
+    $("status").innerHTML = checks(c).map(function(x){ return '<span class="chip'+(x[0]==="ok"?"":" "+x[0])+'">'+esc(x[1])+'</span>'; }).join("");
+    $("th_logo").style.backgroundImage = logoData ? 'url("'+logoData+'")' : "";
+  }
+  function schedule(){ clearTimeout(timer); timer = setTimeout(render, 250); }
+
+  $("fixedList").innerHTML = [
+    ["Notice box", FIXED.notice],
+    ["Button", FIXED.button + " (with Telegram link)"],
+    ["Below button", FIXED.hint],
+    ["Confirm popup", FIXED.ask + " (" + FIXED.yes + " / " + FIXED.no + ")"],
+    ["Agency button", FIXED.agency + " → " + FIXED.agencyUrl],
+    ["Footer", FIXED.footer]
+  ].map(function(r){ return '<div><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>'; }).join("");
+
+  var form = $("form");
+  form.addEventListener("input", function(e){
+    if(e.target.id === "btnColor") $("btnColorTxt").value = e.target.value;
+    if(e.target.id === "btnColorTxt" && /^#[0-9a-f]{6}$/i.test(e.target.value)) $("btnColor").value = e.target.value;
+    if(e.target.tagName === "TEXTAREA") autoGrow(e.target);
+    schedule();
+  });
+  form.addEventListener("change", schedule);
+  form.addEventListener("submit", function(e){ e.preventDefault(); });
+  function autoGrow(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+
+  $("logoFile").addEventListener("change", function(){
+    var f = this.files && this.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      logoData = r.result;
+      $("f_logo").value = f.name;   // original file name goes into the code
+      toast('"' + f.name + '" added to the code');
+      render();
+    };
+    r.readAsDataURL(f);
+  });
+
+  window.addEventListener("message", function(ev){
+    var d = ev.data; if(!d || !d.wpb) return;
+    if(d.wpb === "log") addLog(d.type, d.msg);
+    if(d.wpb === "fbq") addLog("info", "fbq(" + d.args.map(function(a){ return JSON.stringify(a); }).join(", ") + ")");
+  });
+  function addLog(type, msg){
+    var box = $("log"), row = document.createElement("div");
+    row.className = type === "good" ? "good" : type === "skip" ? "skip" : "";
+    row.textContent = new Date().toLocaleTimeString() + "  " + msg;
+    box.appendChild(row); box.scrollTop = box.scrollHeight;
+  }
+  $("clearLog").addEventListener("click", function(){ $("log").innerHTML = ""; });
+
+  function setView(wide){
+    $("device").classList.toggle("wide", wide);
+    $("vMobile").setAttribute("aria-pressed", String(!wide));
+    $("vDesk").setAttribute("aria-pressed", String(wide));
+  }
+  $("vMobile").addEventListener("click", function(){ setView(false); });
+  $("vDesk").addEventListener("click", function(){ setView(true); });
+
+  $("resetBtn").addEventListener("click", function(){
+    logoData = null; $("logoFile").value = "";
+    fillForm(SAMPLE); growAll(); render(); toast("Form cleared");
+  });
+
+  $("copyBtn").addEventListener("click", function(){
+    var code = $("code").value;
+    function fallback(){ $("codeWrap").open = true; var t = $("code"); t.focus(); t.select(); toast("Code selected. Press Ctrl+C."); }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(function(){ toast("Code copied"); }, fallback);
+    else fallback();
+  });
+
+  var downloadsApi = null;
+  if(window.claude && typeof window.claude.use === "function"){
+    window.claude.use("downloads").then(function(d){ downloadsApi = d; }).catch(function(){});
+  }
+  $("dlBtn").addEventListener("click", function(){
+    var code = $("code").value;
+    if(downloadsApi){
+      downloadsApi.save({filename:"index.html", data:code}).then(function(){ toast("index.html saved"); }, function(err){
+        if(err && err.code === "declined") return;
+        plainDownload(code);
+      });
+    } else plainDownload(code);
+  });
+  function plainDownload(code){
+    try{
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([code], {type:"text/html"}));
+      a.download = "index.html"; document.body.appendChild(a); a.click(); a.remove();
+      toast("Download did not start? Use the Copy code button.");
+    }catch(e){ toast("Download failed. Use the Copy code button."); }
+  }
+
+  var tt = null;
+  function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(function(){ t.classList.remove("show"); }, 2800); }
+  function growAll(){ document.querySelectorAll("#form textarea").forEach(autoGrow); }
+
+  fillForm(load()); growAll(); render();
+})();
+</script>
+
+</body></html>
